@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port 3000 --host",
     "build": "vite build",
-    "preview": "vite preview --port 3000 --host"
+    "preview": "vite preview --port 3000 --host",
+    "server": "python -m uvicorn backend.main:app --port 8000 --reload"
   },
   "keywords": [],
   "author": "",
