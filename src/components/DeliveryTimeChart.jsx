@@ -23,8 +23,15 @@ ChartJS.register(
 export default function DeliveryTimeChart({ locationMetrics }) {
   const [displayCount, setDisplayCount] = useState(15);
 
+  const displayOptions = useMemo(() => {
+    const total = locationMetrics.length;
+    if (total <= 15) return ['all'];
+    if (total <= 25) return [15, 'all'];
+    return [15, 25, 'all'];
+  }, [locationMetrics.length]);
+
   const displayedLocations = useMemo(() => {
-    if (displayCount === 'all') return locationMetrics;
+    if (displayCount === 'all' || locationMetrics.length <= 15) return locationMetrics;
     return locationMetrics.slice(0, Number(displayCount));
   }, [locationMetrics, displayCount]);
 
@@ -190,17 +197,19 @@ export default function DeliveryTimeChart({ locationMetrics }) {
           <span className="text-[11px] text-[#6F767E] pl-2 pr-1 flex items-center gap-1 font-medium">
             <Layers className="w-3 h-3" /> View:
           </span>
-          {[15, 25, 'all'].map(opt => (
+          {displayOptions.map(opt => (
             <button
               key={opt}
               onClick={() => setDisplayCount(opt)}
               className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                displayCount === opt
+                displayCount === opt || (displayOptions.length === 1 && opt === 'all')
                   ? 'bg-coral-gradient text-white shadow-sm'
                   : 'text-[#6F767E] hover:text-[#1A1D1F] hover:bg-[#FFFFFF]'
               }`}
             >
-              {opt === 'all' ? 'All 35' : `Top ${opt}`}
+              {opt === 'all' 
+                ? (locationMetrics.length === 35 ? 'All 35' : `All (${locationMetrics.length})`) 
+                : `Top ${opt}`}
             </button>
           ))}
         </div>

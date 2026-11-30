@@ -122,7 +122,7 @@ export default function FilterBar({
             </button>
 
             {openDropdown === 'location' && (
-              <div className="absolute left-0 mt-2 w-72 sm:w-80 rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
+              <div className="absolute left-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
                 <div className="relative mb-2">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[#6F767E]" />
                   <input
@@ -211,7 +211,7 @@ export default function FilterBar({
             </button>
 
             {openDropdown === 'cuisines' && (
-              <div className="absolute left-0 mt-2 w-72 sm:w-80 rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
+              <div className="absolute left-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
                 <div className="relative mb-2">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[#6F767E]" />
                   <input
@@ -300,7 +300,7 @@ export default function FilterBar({
             </button>
 
             {openDropdown === 'ratings' && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
+              <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] shadow-soft-lg p-3 z-50 animate-in fade-in zoom-in-95">
                 <div className="relative mb-2">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[#6F767E]" />
                   <input

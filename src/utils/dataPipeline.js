@@ -52,15 +52,15 @@ export function cleanLocation(val) {
 export function cleanRow(raw, index) {
   // Support both possible header keys (Excel has 'Restaurant', prompt mentions 'Restaurants', etc.)
   const restaurant = raw['Restaurant'] || raw['Restaurants'] || `ID_${index + 1}`;
-  const location = cleanLocation(raw['Location']);
-  const cuisines = (raw['Cuisines'] || '').trim();
+  const location = cleanLocation(raw['Location'] || raw['location']);
+  const cuisines = (raw['Cuisines'] || raw['cuisines'] || '').trim();
   const avgCost = cleanCurrency(raw['Average_Cost'] !== undefined ? raw['Average_Cost'] : raw['Average cost']);
   const minOrder = cleanCurrency(raw['Minimum_Order'] !== undefined ? raw['Minimum_Order'] : raw['Minimum order']);
   
-  const ratingData = cleanRating(raw['Rating']);
-  const votes = cleanInteger(raw['Votes']);
-  const reviews = cleanInteger(raw['Reviews']);
-  const deliveryTime = cleanDeliveryTime(raw['Delivery_Time'] !== undefined ? raw['Delivery_Time'] : raw['Delivery time']);
+  const ratingData = cleanRating(raw['Rating'] !== undefined ? raw['Rating'] : raw['rating']);
+  const votes = cleanInteger(raw['Votes'] !== undefined ? raw['Votes'] : raw['votes']);
+  const reviews = cleanInteger(raw['Reviews'] !== undefined ? raw['Reviews'] : raw['reviews']);
+  const deliveryTime = cleanDeliveryTime(raw['Delivery_Time'] !== undefined ? raw['Delivery_Time'] : (raw['Delivery time'] !== undefined ? raw['Delivery time'] : raw['delivery_time']));
 
   // Feature Engineering (Requirement 3): Cost Difference = Average cost - Minimum order
   const costDifference = (avgCost !== null && minOrder !== null) ? (avgCost - minOrder) : null;
@@ -71,7 +71,7 @@ export function cleanRow(raw, index) {
     : [];
 
   return {
-    id: restaurant,
+    id: `${restaurant}_${index}`,
     restaurant,
     location,
     cuisines,
@@ -160,7 +160,7 @@ export function computeDashboardMetrics(data) {
   });
 
   // Sort locations by avg delivery time descending (Requirement 1)
-  locationMetrics.sort((a, b) => b.avgDeliveryTime - a.avgDeliveryTime);
+  locationMetrics.sort((a, b) => b.avgDeliveryTime - a.avgDeliveryTime || a.location.localeCompare(b.location));
 
   // #1 Slowest Location (Requirement 4)
   const slowestLocation = locationMetrics.length > 0 ? locationMetrics[0] : { name: 'N/A', avgDeliveryTime: 0, restaurantCount: 0 };
@@ -183,12 +183,16 @@ export function computeDashboardMetrics(data) {
     };
   });
 
+  const categoryPriority = { 'NEW': 1, '-': 2, 'Opening Soon': 3, 'Temporarily Closed': 4 };
   ratingMetrics.sort((a, b) => {
     if (a.isNumeric && b.isNumeric) {
       return b.numericVal - a.numericVal; // 4.9 down to 2.1
     }
     if (a.isNumeric && !b.isNumeric) return -1;
     if (!a.isNumeric && b.isNumeric) return 1;
+    const pA = categoryPriority[a.rating] || 99;
+    const pB = categoryPriority[b.rating] || 99;
+    if (pA !== pB) return pA - pB;
     return a.rating.localeCompare(b.rating);
   });
 

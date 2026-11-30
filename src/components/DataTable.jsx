@@ -260,7 +260,7 @@ export default function DataTable({
 
               return (
                 <tr 
-                  key={row.restaurant}
+                  key={row.id}
                   className="hover:bg-[#F6F7F9]/80 transition-colors group"
                 >
                   {/* Restaurant ID */}
@@ -343,8 +343,23 @@ export default function DataTable({
 
             {paginatedData.length === 0 && (
               <tr>
-                <td colSpan="9" className="text-center py-10 text-[#6F767E] text-sm">
-                  No restaurants match your search or filter criteria.
+                <td colSpan="9" className="text-center py-12 text-[#6F767E] text-xs">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <p className="font-semibold text-sm text-[#1A1D1F]">No restaurants match your search query</p>
+                    {searchTerm && (
+                      <p className="text-xs text-[#6F767E]">
+                        No matches found for <strong className="text-[#1A1D1F]">"{searchTerm}"</strong>
+                      </p>
+                    )}
+                    {searchTerm && (
+                      <button
+                        onClick={() => setSearchTerm('')}
+                        className="mt-1 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FFF1EE] text-[#F46A52] border border-[#FBD4CC] hover:bg-[#FBD4CC]/50 transition-colors"
+                      >
+                        Clear Search
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             )}

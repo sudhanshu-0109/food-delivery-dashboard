@@ -12,7 +12,9 @@ import {
   Loader2, 
   AlertCircle, 
   FileSpreadsheet, 
-  UploadCloud
+  UploadCloud,
+  FilterX,
+  RotateCcw
 } from 'lucide-react';
 
 export default function App() {
@@ -27,7 +29,7 @@ export default function App() {
   const [selectedRatings, setSelectedRatings] = useState([]);
 
   // Load dataset directly from public/food_delivery_dataset.xlsx on mount
-  const loadDataset = useCallback(async (fileUrl = '/food_delivery_dataset.xlsx') => {
+  const loadDataset = useCallback(async (fileUrl = `${import.meta.env.BASE_URL}food_delivery_dataset.xlsx`) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -270,34 +272,78 @@ export default function App() {
               filteredCount={filteredData.length}
             />
 
-            {/* Visualizations Grid (2 Columns on Desktop, 1 on Mobile) */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-              
-              {/* Chart 1: Average Delivery Time per Location (Requirement 1 & 4) */}
-              <DeliveryTimeChart
-                locationMetrics={metrics.locationMetrics}
-              />
+            {/* Filter combination empty state check */}
+            {filteredData.length === 0 ? (
+              <div className="rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] p-8 sm:p-12 shadow-soft flex flex-col items-center justify-center text-center my-4 animate-in fade-in">
+                <div className="h-16 w-16 rounded-full bg-[#FFF1EE] border border-[#FBD4CC] flex items-center justify-center text-[#F46A52] mb-4 shadow-sm">
+                  <FilterX className="w-8 h-8 text-[#F46A52]" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#1A1D1F]">
+                  No Restaurants Match Selected Filters
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6F767E] max-w-md mt-2">
+                  Your active filter combination returned <strong className="text-[#1A1D1F]">0 matching records</strong> out of {cleanedData.length.toLocaleString()} total restaurants. Try clearing specific filters or reset all filters below.
+                </p>
 
-              {/* Chart 2: Restaurant Count by Rating (Requirement 2) */}
-              <RatingDistributionChart
-                ratingMetrics={metrics.ratingMetrics}
-                totalFiltered={filteredData.length}
-              />
+                {/* Summary of active filters */}
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2 max-w-xl">
+                  {selectedLocations.map(loc => (
+                    <span key={loc} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF1EE] border border-[#FBD4CC] text-xs text-[#F46A52] font-medium">
+                      📍 {loc}
+                    </span>
+                  ))}
+                  {selectedCuisines.map(c => (
+                    <span key={c} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF1EE] border border-[#FBD4CC] text-xs text-[#F46A52] font-medium">
+                      🍽️ {c}
+                    </span>
+                  ))}
+                  {selectedRatings.map(r => (
+                    <span key={r} className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF1EE] border border-[#FBD4CC] text-xs text-[#F46A52] font-medium">
+                      ⭐ {r}
+                    </span>
+                  ))}
+                </div>
 
-            </div>
+                <button
+                  onClick={handleResetFilters}
+                  className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-coral-gradient hover:opacity-95 text-white transition-all shadow-coral-glow cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Reset All Filters</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Visualizations Grid (2 Columns on Desktop, 1 on Mobile) */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+                  
+                  {/* Chart 1: Average Delivery Time per Location (Requirement 1 & 4) */}
+                  <DeliveryTimeChart
+                    locationMetrics={metrics.locationMetrics}
+                  />
 
-            {/* Chart 3: Scatter Plot (Extended EDA) */}
-            <CostVsDeliveryScatter
-              scatterData={metrics.scatterData}
-            />
+                  {/* Chart 2: Restaurant Count by Rating (Requirement 2) */}
+                  <RatingDistributionChart
+                    ratingMetrics={metrics.ratingMetrics}
+                    totalFiltered={filteredData.length}
+                  />
 
-            {/* Interactive Data Table (Requirement 3) */}
-            <DataTable
-              data={filteredData}
-              onExportCSV={handleExportCSV}
-              onExportExcel={handleExportExcel}
-              totalRawCount={cleanedData.length}
-            />
+                </div>
+
+                {/* Chart 3: Scatter Plot (Extended EDA) */}
+                <CostVsDeliveryScatter
+                  scatterData={metrics.scatterData}
+                />
+
+                {/* Interactive Data Table (Requirement 3) */}
+                <DataTable
+                  data={filteredData}
+                  onExportCSV={handleExportCSV}
+                  onExportExcel={handleExportExcel}
+                  totalRawCount={cleanedData.length}
+                />
+              </>
+            )}
 
             {/* Custom Upload Card */}
             <div className="rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] p-5 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4">
