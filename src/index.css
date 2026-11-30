@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F6F7F9;
+    color: #1A1D1F;
+  }
+}
+
+/* Custom Gradient utility */
+.bg-coral-gradient {
+  background: linear-gradient(135deg, #FF8A65 0%, #EE5D52 100%);
+}
+
+.text-coral-gradient {
+  background: linear-gradient(135deg, #FF8A65 0%, #EE5D52 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Light mode custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F3F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D5D8DF;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B5B9C4;
+}
