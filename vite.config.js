@@ -7,9 +7,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/xlsx')) {
-            return 'xlsx';
-          }
           if (id.includes('node_modules/chart.js') || id.includes('node_modules/react-chartjs-2')) {
             return 'charts';
           }

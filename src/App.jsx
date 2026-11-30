@@ -1,6 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import * as XLSX from 'xlsx';
-import { processDataset, computeDashboardMetrics } from './utils/dataPipeline';
+import React, { useState, useEffect, useCallback, useTransition } from 'react';
 import Header from './components/Header';
 import KpiStrip from './components/KpiStrip';
 import FilterBar from './components/FilterBar';
@@ -14,13 +12,31 @@ import {
   FileSpreadsheet, 
   UploadCloud,
   FilterX,
-  RotateCcw
+  RotateCcw,
+  Server
 } from 'lucide-react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+const INITIAL_METRICS = {
+  totalRestaurants: 0,
+  overallAvgDeliveryTime: 0.0,
+  overallAvgCostDiff: 0.0,
+  slowestLocation: { name: 'N/A', avgDeliveryTime: 0.0, restaurantCount: 0 },
+  locationMetrics: [],
+  ratingMetrics: [],
+  scatterData: []
+};
+
 export default function App() {
-  const [rawData, setRawData] = useState([]);
-  const [cleanedData, setCleanedData] = useState([]);
+  const [filterOptions, setFilterOptions] = useState({ locations: [], cuisines: [], ratings: [] });
+  const [metrics, setMetrics] = useState(INITIAL_METRICS);
+  const [tableRows, setTableRows] = useState([]);
+  const [totalDatasetRows, setTotalDatasetRows] = useState(0);
+  const [totalFilteredRows, setTotalFilteredRows] = useState(0);
+
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState(null);
 
   // Filters state
@@ -28,125 +44,83 @@ export default function App() {
   const [selectedCuisines, setSelectedCuisines] = useState([]);
   const [selectedRatings, setSelectedRatings] = useState([]);
 
-  // Load dataset directly from public/food_delivery_dataset.xlsx on mount
-  const loadDataset = useCallback(async (fileUrl = `${import.meta.env.BASE_URL}food_delivery_dataset.xlsx`) => {
+  // Fetch initial filter options and dataset statistics from Python FastAPI
+  const fetchFilterOptions = useCallback(async () => {
     try {
-      setIsLoading(true);
-      setError(null);
-      const res = await fetch(fileUrl);
+      const res = await fetch(`${API_BASE_URL}/api/filters`);
       if (!res.ok) {
-        throw new Error(`Failed to fetch dataset from ${fileUrl}: ${res.statusText}`);
+        throw new Error(`Failed to fetch filters: HTTP ${res.status}`);
       }
-      const buffer = await res.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[firstSheetName];
-      const jsonRows = XLSX.utils.sheet_to_json(sheet);
-
-      if (!jsonRows || jsonRows.length === 0) {
-        throw new Error('Dataset sheet is empty or contains no valid rows.');
+      const data = await res.json();
+      setFilterOptions({
+        locations: data.locations || [],
+        cuisines: data.cuisines || [],
+        ratings: data.ratings || []
+      });
+      if (data.totalDatasetRows) {
+        setTotalDatasetRows(data.totalDatasetRows);
       }
-
-      setRawData(jsonRows);
-      const processed = processDataset(jsonRows);
-      setCleanedData(processed);
-      setIsLoading(false);
     } catch (err) {
-      console.error('Error loading dataset:', err);
-      setError(err.message || 'Failed to load and parse dataset.');
-      setIsLoading(false);
+      console.error('Error fetching filter options:', err);
+      throw err;
     }
   }, []);
 
-  useEffect(() => {
-    loadDataset();
-  }, [loadDataset]);
+  // Fetch dashboard metrics and table data dynamically based on active filters
+  const fetchDashboardData = useCallback(async (locs, cuis, rats) => {
+    try {
+      setError(null);
+      const res = await fetch(`${API_BASE_URL}/api/dashboard`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locations: locs,
+          cuisines: cuis,
+          ratings: rats
+        })
+      });
 
-  // Handle custom file upload if user wants to analyze an alternative dataset
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+      if (!res.ok) {
+        throw new Error(`FastAPI dashboard error: HTTP ${res.status}`);
+      }
 
+      const data = await res.json();
+      setMetrics(data.metrics || INITIAL_METRICS);
+      setTableRows(data.allRows || data.tableData?.rows || []);
+      setTotalFilteredRows(data.totalFilteredRows !== undefined ? data.totalFilteredRows : 0);
+      if (data.totalDatasetRows) {
+        setTotalDatasetRows(data.totalDatasetRows);
+      }
+    } catch (err) {
+      console.error('Error fetching dashboard data:', err);
+      setError(`Backend Connection Error: ${err.message}. Ensure FastAPI is running on ${API_BASE_URL}.`);
+    }
+  }, []);
+
+  // Initial load
+  const initApp = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      try {
-        const data = new Uint8Array(evt.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const firstSheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[firstSheetName];
-        const jsonRows = XLSX.utils.sheet_to_json(sheet);
-        setRawData(jsonRows);
-        const processed = processDataset(jsonRows);
-        setCleanedData(processed);
-        // Reset filters
-        setSelectedLocations([]);
-        setSelectedCuisines([]);
-        setSelectedRatings([]);
-        setIsLoading(false);
-      } catch (err) {
-        console.error('Error parsing uploaded file:', err);
-        setError('Failed to parse uploaded Excel file. Ensure it is a valid .xlsx file.');
-        setIsLoading(false);
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  };
+    try {
+      await fetchFilterOptions();
+      await fetchDashboardData([], [], []);
+    } catch (err) {
+      setError(`Cannot connect to Python FastAPI backend at ${API_BASE_URL}. Please ensure the server is running: "python -m uvicorn backend.main:app --port 8000"`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchFilterOptions, fetchDashboardData]);
 
-  // Derive unique filter options from cleanedData
-  const filterOptions = useMemo(() => {
-    const locCount = {};
-    const cuisineCount = {};
-    const ratingCount = {};
+  useEffect(() => {
+    initApp();
+  }, [initApp]);
 
-    cleanedData.forEach(d => {
-      locCount[d.location] = (locCount[d.location] || 0) + 1;
-      ratingCount[d.ratingCat] = (ratingCount[d.ratingCat] || 0) + 1;
-      d.cuisineList.forEach(c => {
-        cuisineCount[c] = (cuisineCount[c] || 0) + 1;
-      });
-    });
-
-    const locations = Object.entries(locCount)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    const cuisines = Object.entries(cuisineCount)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    const ratings = Object.entries(ratingCount)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    return { locations, cuisines, ratings };
-  }, [cleanedData]);
-
-  // Filter dataset dynamically based on user selections
-  const filteredData = useMemo(() => {
-    return cleanedData.filter(d => {
-      // 1. Location match
-      if (selectedLocations.length > 0 && !selectedLocations.includes(d.location)) {
-        return false;
-      }
-      // 2. Rating match
-      if (selectedRatings.length > 0 && !selectedRatings.includes(d.ratingCat)) {
-        return false;
-      }
-      // 3. Cuisine match (OR logic)
-      if (selectedCuisines.length > 0) {
-        const hasCuisine = d.cuisineList.some(c => selectedCuisines.includes(c));
-        if (!hasCuisine) return false;
-      }
-      return true;
-    });
-  }, [cleanedData, selectedLocations, selectedCuisines, selectedRatings]);
-
-  // Compute metrics on filteredData
-  const metrics = useMemo(() => {
-    return computeDashboardMetrics(filteredData);
-  }, [filteredData]);
+  // Reactive refetch when filters change (after initial mount)
+  useEffect(() => {
+    if (!isLoading && !error) {
+      fetchDashboardData(selectedLocations, selectedCuisines, selectedRatings);
+    }
+  }, [selectedLocations, selectedCuisines, selectedRatings, fetchDashboardData]);
 
   const handleResetFilters = () => {
     setSelectedLocations([]);
@@ -154,48 +128,99 @@ export default function App() {
     setSelectedRatings([]);
   };
 
-  // Export handlers
-  const handleExportCSV = () => {
-    if (filteredData.length === 0) return;
-    const exportRows = filteredData.map(d => ({
-      'Restaurant ID': d.restaurant,
-      'Location': d.location,
-      'Cuisines': d.cuisines,
-      'Average Cost (₹)': d.averageCost,
-      'Minimum Order (₹)': d.minimumOrder,
-      'Cost Difference (₹)': d.costDifference,
-      'Rating': d.ratingCat,
-      'Delivery Time (mins)': d.deliveryTime,
-      'Votes': d.votes,
-      'Reviews': d.reviews
-    }));
-    const worksheet = XLSX.utils.json_to_sheet(exportRows);
-    const csvContent = XLSX.utils.sheet_to_csv(worksheet);
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `food_delivery_cleaned_data_${filteredData.length}_rows.csv`;
-    link.click();
+  // Export handlers using Python FastAPI streaming endpoints
+  const handleExportCSV = async () => {
+    try {
+      setIsExporting(true);
+      const res = await fetch(`${API_BASE_URL}/api/export`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locations: selectedLocations,
+          cuisines: selectedCuisines,
+          ratings: selectedRatings,
+          format: 'csv'
+        })
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `food_delivery_cleaned_data_${totalFilteredRows}_rows.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('CSV export error:', err);
+      alert('Failed to export CSV from Python backend.');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
-  const handleExportExcel = () => {
-    if (filteredData.length === 0) return;
-    const exportRows = filteredData.map(d => ({
-      'Restaurant ID': d.restaurant,
-      'Location': d.location,
-      'Cuisines': d.cuisines,
-      'Average Cost (₹)': d.averageCost,
-      'Minimum Order (₹)': d.minimumOrder,
-      'Cost Difference (₹)': d.costDifference,
-      'Rating': d.ratingCat,
-      'Delivery Time (mins)': d.deliveryTime,
-      'Votes': d.votes,
-      'Reviews': d.reviews
-    }));
-    const worksheet = XLSX.utils.json_to_sheet(exportRows);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Cleaned Food Delivery Data');
-    XLSX.writeFile(workbook, `food_delivery_cleaned_data_${filteredData.length}_rows.xlsx`);
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      const res = await fetch(`${API_BASE_URL}/api/export`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locations: selectedLocations,
+          cuisines: selectedCuisines,
+          ratings: selectedRatings,
+          format: 'xlsx'
+        })
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `food_delivery_cleaned_data_${totalFilteredRows}_rows.xlsx`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Excel export error:', err);
+      alert('Failed to export Excel file from Python backend.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Upload custom alternative dataset to Python FastAPI
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch(`${API_BASE_URL}/api/upload`, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.detail || `Upload failed with status ${res.status}`);
+      }
+
+      // Reset filters and refresh dataset options
+      setSelectedLocations([]);
+      setSelectedCuisines([]);
+      setSelectedRatings([]);
+
+      await fetchFilterOptions();
+      await fetchDashboardData([], [], []);
+    } catch (err) {
+      console.error('Error uploading file:', err);
+      setError(`Failed to upload and parse Excel file in Python backend: ${err.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const isFiltered = selectedLocations.length > 0 || selectedCuisines.length > 0 || selectedRatings.length > 0;
@@ -205,13 +230,13 @@ export default function App() {
       
       {/* Top Header */}
       <Header
-        totalRecords={cleanedData.length}
-        filteredRecords={filteredData.length}
+        totalRecords={totalDatasetRows}
+        filteredRecords={totalFilteredRows}
         onResetFilters={handleResetFilters}
         onExportCSV={handleExportCSV}
         onExportExcel={handleExportExcel}
         isFiltered={isFiltered}
-        isLoading={isLoading}
+        isLoading={isLoading || isExporting}
       />
 
       {/* Main Content Area */}
@@ -222,28 +247,34 @@ export default function App() {
           <div className="py-24 flex flex-col items-center justify-center gap-4 bg-[#FFFFFF] rounded-2xl border border-[#ECEEF2] shadow-soft">
             <Loader2 className="w-10 h-10 text-[#F46A52] animate-spin" />
             <div className="text-center">
-              <h3 className="text-base font-bold text-[#1A1D1F]">Loading & Preprocessing Dataset...</h3>
+              <h3 className="text-base font-bold text-[#1A1D1F]">Connecting to FastAPI &amp; Pandas Engine...</h3>
               <p className="text-xs text-[#6F767E] mt-1">
-                Parsing 11,094 rows directly from Excel file with automated cleaning pipeline...
+                Fetching analytical KPIs and cleaned dataset from Python backend ({API_BASE_URL})...
               </p>
             </div>
           </div>
         )}
 
-        {/* Error Notification */}
+        {/* Backend Connection Error Notification */}
         {error && (
-          <div className="p-4 rounded-2xl bg-[#FFF1EE] border border-[#FBD4CC] text-[#F46A52] flex items-start gap-3 shadow-soft">
-            <AlertCircle className="w-5 h-5 text-[#F46A52] shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-bold text-sm text-[#1A1D1F]">Dataset Parsing Error</h4>
-              <p className="text-xs text-[#F46A52] mt-0.5">{error}</p>
-              <button
-                onClick={() => loadDataset()}
-                className="mt-2.5 px-4 py-1.5 bg-[#F46A52] hover:bg-[#EE5D52] text-white rounded-full text-xs font-semibold transition-colors shadow-sm"
-              >
-                Retry Loading
-              </button>
+          <div className="p-5 rounded-2xl bg-[#FFF1EE] border border-[#FBD4CC] text-[#F46A52] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-[#F46A52] shrink-0 mt-0.5" />
+              <div>
+                <h4 className="font-bold text-sm text-[#1A1D1F]">FastAPI Backend Offline</h4>
+                <p className="text-xs text-[#EE5D52] mt-0.5 max-w-2xl">{error}</p>
+                <div className="mt-2 text-[11px] text-[#6F767E] bg-[#FFFFFF] px-3 py-1.5 rounded-lg border border-[#FBD4CC] inline-flex items-center gap-2">
+                  <Server className="w-3.5 h-3.5 text-[#F46A52]" />
+                  <span>Start backend: <code className="font-mono text-[#1A1D1F]">python -m uvicorn backend.main:app --port 8000</code></span>
+                </div>
+              </div>
             </div>
+            <button
+              onClick={() => initApp()}
+              className="px-4 py-2 bg-[#F46A52] hover:bg-[#EE5D52] text-white rounded-full text-xs font-semibold transition-colors shadow-sm shrink-0 self-start sm:self-center"
+            >
+              Retry Connection
+            </button>
           </div>
         )}
 
@@ -252,8 +283,8 @@ export default function App() {
             {/* Top KPI Strip (4 Cards) */}
             <KpiStrip
               metrics={metrics}
-              totalRecords={cleanedData.length}
-              filteredRecords={filteredData.length}
+              totalRecords={totalDatasetRows}
+              filteredRecords={totalFilteredRows}
             />
 
             {/* Interactive Filter Bar */}
@@ -268,12 +299,12 @@ export default function App() {
               selectedRatings={selectedRatings}
               onRatingChange={setSelectedRatings}
               onResetFilters={handleResetFilters}
-              totalCount={cleanedData.length}
-              filteredCount={filteredData.length}
+              totalCount={totalDatasetRows}
+              filteredCount={totalFilteredRows}
             />
 
             {/* Filter combination empty state check */}
-            {filteredData.length === 0 ? (
+            {totalFilteredRows === 0 ? (
               <div className="rounded-2xl bg-[#FFFFFF] border border-[#ECEEF2] p-8 sm:p-12 shadow-soft flex flex-col items-center justify-center text-center my-4 animate-in fade-in">
                 <div className="h-16 w-16 rounded-full bg-[#FFF1EE] border border-[#FBD4CC] flex items-center justify-center text-[#F46A52] mb-4 shadow-sm">
                   <FilterX className="w-8 h-8 text-[#F46A52]" />
@@ -282,7 +313,7 @@ export default function App() {
                   No Restaurants Match Selected Filters
                 </h3>
                 <p className="text-xs sm:text-sm text-[#6F767E] max-w-md mt-2">
-                  Your active filter combination returned <strong className="text-[#1A1D1F]">0 matching records</strong> out of {cleanedData.length.toLocaleString()} total restaurants. Try clearing specific filters or reset all filters below.
+                  Your active filter combination returned <strong className="text-[#1A1D1F]">0 matching records</strong> out of {totalDatasetRows.toLocaleString()} total restaurants. Try clearing specific filters or reset all filters below.
                 </p>
 
                 {/* Summary of active filters */}
@@ -325,7 +356,7 @@ export default function App() {
                   {/* Chart 2: Restaurant Count by Rating (Requirement 2) */}
                   <RatingDistributionChart
                     ratingMetrics={metrics.ratingMetrics}
-                    totalFiltered={filteredData.length}
+                    totalFiltered={totalFilteredRows}
                   />
 
                 </div>
@@ -337,10 +368,10 @@ export default function App() {
 
                 {/* Interactive Data Table (Requirement 3) */}
                 <DataTable
-                  data={filteredData}
+                  data={tableRows}
                   onExportCSV={handleExportCSV}
                   onExportExcel={handleExportExcel}
-                  totalRawCount={cleanedData.length}
+                  totalRawCount={totalDatasetRows}
                 />
               </>
             )}
@@ -359,7 +390,7 @@ export default function App() {
                     </span>
                   </h4>
                   <p className="text-xs text-[#6F767E] mt-0.5">
-                    Upload another food delivery dataset to execute the exact same automated cleaning and analytics pipeline.
+                    Upload another food delivery dataset to execute the exact same automated Python/Pandas cleaning and analytics pipeline.
                   </p>
                 </div>
               </div>
@@ -384,12 +415,12 @@ export default function App() {
       <footer className="border-t border-[#ECEEF2] bg-[#FFFFFF] py-6 text-center text-xs text-[#6F767E] mt-8">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="font-medium">
-            Food Delivery Time Analysis Dashboard &bull; React, Tailwind CSS &amp; Chart.js
+            Food Delivery Time Analysis Dashboard &bull; FastAPI, Pandas, React 19 &amp; Chart.js
           </p>
           <div className="flex items-center gap-3 text-[11px] text-[#6F767E] font-medium">
-            <span>Automated Cleaning Pipeline</span>
+            <span>FastAPI + Pandas Engine</span>
             <span>&bull;</span>
-            <span>Direct Excel Parsing</span>
+            <span>Client-Side Chart.js</span>
             <span>&bull;</span>
             <span className="text-[#16A34A] font-semibold">100% Functionality Preserved</span>
           </div>

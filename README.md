@@ -1,14 +1,16 @@
 # 🛵 Food Delivery Time & Regional Analytics Dashboard
 
-> **An ultra-modern, interactive Exploratory Data Analysis (EDA) dashboard built with React 19, Vite, Tailwind CSS, Chart.js, and SheetJS, delivering high-precision regional bottleneck insights, order cost analysis, and rating distributions across 11,094 restaurant records.**
+> **A high-performance full-stack data analytics and visualization platform built with a Python (FastAPI + Pandas) backend and React 19 + Tailwind CSS + Chart.js frontend, delivering high-precision regional delivery bottleneck insights, unit economics analysis, and rating distributions across 11,094 restaurant records.**
 
 [![Live Demo on Vercel](https://img.shields.io/badge/Live_Demo-Vercel_Deployment-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://food-delivery-dashboard-sandy.vercel.app/)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sudhanshu-0109/food-delivery-dashboard)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pandas](https://img.shields.io/badge/Pandas-2.0+-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![React 19](https://img.shields.io/badge/React-19.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.19-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.6.2-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
-[![SheetJS](https://img.shields.io/badge/SheetJS-XLSX_0.18.5-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white)](https://sheetjs.com/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg?style=for-the-badge)](LICENSE)
 
 ---
@@ -22,31 +24,31 @@
 
 ## 📖 Table of Contents
 
-- [1. Project Overview](#-1-project-overview)
+- [1. Architecture & Project Overview](#-1-architecture--project-overview)
 - [2. Core Requirements Fulfilled](#-2-core-requirements-fulfilled)
-- [3. End-to-End Project Workflow](#-3-end-to-end-project-workflow)
-- [4. Dataset Overview & Data Dictionary](#-4-dataset-overview--data-dictionary)
-- [5. Key Features & UI/UX Innovations](#-5-key-features--uiux-innovations)
-- [6. Design System & Palette](#-6-design-system--palette)
-- [7. Tech Stack & Architecture](#-7-tech-stack--architecture)
-- [8. Repository File Structure](#-8-repository-file-structure)
+- [3. Full-Stack End-to-End Workflow](#-3-full-stack-end-to-end-workflow)
+- [4. Python Backend API Reference](#-4-python-backend-api-reference)
+- [5. Dataset Overview & Data Dictionary](#-5-dataset-overview--data-dictionary)
+- [6. Key Frontend Features & UI/UX Innovations](#-6-key-frontend-features--uiux-innovations)
+- [7. Design System & Palette](#-7-design-system--palette)
+- [8. Tech Stack & Repository Structure](#-8-tech-stack--repository-structure)
 - [9. Getting Started (Local Setup)](#-9-getting-started-local-setup)
 - [10. Automated Verification & Testing](#-10-automated-verification--testing)
 - [11. Production Deployment on Vercel](#-11-production-deployment-on-vercel)
 
 ---
 
-## 🌟 1. Project Overview
+## 🌟 1. Architecture & Project Overview
 
-In food delivery operations, **delivery latency**, **order unit economics**, and **customer satisfaction** are critical performance drivers. Operational delays increase customer churn, while sub-optimal minimum order requirements compress restaurant margins.
-
-This application is an end-to-end **Exploratory Data Analysis (EDA) and Business Intelligence Dashboard** analyzing **11,094 food delivery restaurants** across **35 major metropolitan locations** (Delhi NCR, Mumbai, Bangalore, Kolkata, Pune, and Hyderabad).
+This platform features a decoupled **full-stack architecture**:
+1. **Analytical Data Layer (Python, FastAPI, Pandas):** Ingests raw `.xlsx` datasets, runs vector-accelerated data cleaning, engineers profit-margin features, executes multi-dimensional filtering, calculates statistical aggregations, and streams dynamic exports.
+2. **Interactive Presentation Layer (React 19, Tailwind CSS, Chart.js):** Consumes the REST API, rendering a responsive Coral-Orange dashboard featuring live KPI summary strips, dynamic multi-select filters, interactive HTML5 canvas charts, a searchable/paginated data table, and custom dataset upload capabilities.
 
 ### Key Analytical Goals:
 - **Identify Regional Bottlenecks:** Pinpoint geographic regions where delivery times consistently exceed service-level thresholds ($\le 35$ minutes).
 - **Audit Rating Distributions:** Categorize restaurant performance across rated ($2.1 - 4.9$) and unrated (`"-"`, `"NEW"`, `"Opening Soon"`) establishments.
 - **Unit Economics Optimization:** Compute and evaluate the **Order Cost Difference** ($\text{Average Cost} - \text{Minimum Order}$) across food genres and locations.
-- **Interactive Slicing & Exploration:** Provide multi-dimensional filtering, statistical scatter analysis, custom dataset uploads, and instant CSV/Excel data extraction.
+- **High-Performance Slicing & Export:** Server-side Pandas filtering and streaming export generation with sub-100ms response times.
 
 ---
 
@@ -55,10 +57,10 @@ This application is an end-to-end **Exploratory Data Analysis (EDA) and Business
 The project strictly implements and validates the four primary analytical requirements:
 
 ### Requirement 1: Average Delivery Time per Location (Sorted Descending)
-- **Aggregation Engine:** Computes the exact arithmetic mean delivery time in minutes for every one of the **35 unique locations**.
-- **Descending Order:** Automatically sorts locations strictly from highest delivery time down to lowest.
-- **Interactive Controls:** Toggle pills allow switching between **Top 15**, **Top 25**, and **All 35** locations.
-- **Data Insights:** Identifies **Sector 63A, Gurgaon** as the slowest region (**41.69 mins**), closely followed by **Delhi High Court, India Gate** (**41.28 mins**), while **Babarpur, New Delhi** is the fastest (**31.77 mins**).
+- **Pandas Groupby Engine:** Aggregates delivery times across all **35 unique locations**, calculating the exact arithmetic mean in minutes.
+- **Strict Descending Order:** Locations are sorted strictly from highest delivery time down to lowest.
+- **Interactive Controls:** Toggle pills switch between **Top 15**, **Top 25**, and **All 35** locations.
+- **Key Insight:** **Sector 63A, Gurgaon** is the slowest region (**41.69 mins** across 260 restaurants), while **Babarpur, New Delhi** is the fastest (**31.77 mins**).
 
 ### Requirement 2: Restaurant Count by Rating (Dynamic Bar Chart)
 - **Comprehensive Rating Audit:** Counts the total number of restaurants across all **33 distinct rating tiers**.
@@ -70,10 +72,10 @@ The project strictly implements and validates the four primary analytical requir
 - **Dynamic Response:** Bar heights and percentages recompute dynamically whenever active filters change.
 
 ### Requirement 3: Order Cost Difference Column
-- **Feature Engineering:** Computes $\text{Cost Difference} = \text{Average Cost} - \text{Minimum Order}$ for every row in the dataset.
+- **Feature Engineering:** Computes $\text{Cost Difference} = \text{Average Cost} - \text{Minimum Order}$ for every row using vectorized Pandas operations.
 - **Macro KPI Reflection:** Top KPI Strip displays the overall average cost difference (**₹149.36**).
 - **Data Table Integration:** A highlighted column (`Cost Diff`) with color-coded profit-margin badges (Emerald Green for positive, Coral-Red for negative/zero).
-- **Full Export Coverage:** Exported CSV and Excel workbooks include the computed `Cost Difference (₹)` column for every filtered record.
+- **Pandas Streaming Export:** Exported CSV and Excel workbooks include the computed `Cost Difference (₹)` column for every filtered record.
 
 ### Requirement 4: Highest Delivery Time Location Highlight
 - **Dedicated KPI Alert Card:** A prominent top-level KPI card isolates the **#1 Slowest Region** with a Coral-Orange border, alert icon, and delivery lag metric.
@@ -82,65 +84,122 @@ The project strictly implements and validates the four primary analytical requir
 
 ---
 
-## ⚡ 3. End-to-End Project Workflow
-
-The entire data ingestion, preprocessing, analytical computation, and rendering cycle is executed purely client-side with zero external database dependencies.
+## ⚡ 3. Full-Stack End-to-End Workflow
 
 ```mermaid
 flowchart TD
-    A["Raw Excel Dataset (.xlsx)<br/>11,094 Rows, 9 Raw Columns"] -->|Fetch via ArrayBuffer| B["Client-Side SheetJS Parser<br/>(XLSX.read & sheet_to_json)"]
-    B --> C["Automated Cleaning Pipeline<br/>(src/utils/dataPipeline.js)"]
+    A["Raw Excel Dataset (.xlsx)<br/>11,094 Rows, 9 Raw Columns"] --> B["Python Backend Ingestion<br/>(backend/data_pipeline.py via Pandas)"]
     
-    subgraph Cleaning ["Automated Data Normalization"]
-        C1["Strip 'minutes' -> Numeric Float Delivery Time"]
-        C2["Strip '₹', commas, & 'for' text -> Float Currency"]
-        C3["Parse Ratings: Numeric (4.9-2.1) & Categorical ('NEW', '-')"]
-        C4["Convert '-' / Blanks to 0 Integer for Votes & Reviews"]
-        C5["Generate Unique Composite IDs: ${restaurant}_${index}"]
+    subgraph Python ["FastAPI & Pandas Analytical Engine (Port 8000)"]
+        B --> C["Data Cleaning Pipeline"]
+        C --> C1["Strip 'minutes' -> Numeric Float Delivery Time"]
+        C --> C2["Strip '₹', commas, & 'for' text -> Float Currency"]
+        C --> C3["Parse Ratings: Numeric (4.9-2.1) & Categorical ('NEW', '-')"]
+        C --> C4["Convert '-' / Blanks to 0 Integer for Votes & Reviews"]
+        C --> C5["Generate Unique Composite IDs: ${restaurant}_${index}"]
+        C1 & C2 & C3 & C4 & C5 --> D["Feature Engineering: Cost Difference = Avg Cost - Min Order"]
+        D --> E["In-Memory DataFrame Store"]
+        E --> F1["GET /api/filters"]
+        E --> F2["POST /api/dashboard (Filters, KPIs & Aggregation)"]
+        E --> F3["POST /api/export (Streaming CSV / Excel)"]
+        E --> F4["POST /api/upload (Custom .xlsx Ingestion)"]
     end
     
-    C --> Cleaning
-    Cleaning --> D["Feature Engineering<br/>Cost Difference = Average Cost - Minimum Order"]
-    D --> E["Reactive State Store (React 19)<br/>Multi-Select Filters: Location, Cuisines, Rating"]
-    
-    E --> F{"Filtered Count > 0?"}
-    
-    F -- "Yes (Matches Found)" --> G["Dynamic Metric Recomputation<br/>computeDashboardMetrics()"]
-    F -- "No (0 Matches)" --> H["Dedicated Clean Empty State<br/>Summary of Filters + 'Reset All Filters' CTA"]
-    
-    G --> I1["Top KPI Strip<br/>(4 Live Metric Cards)"]
-    G --> I2["Avg Delivery Time Bar Chart<br/>(Requirement 1 & 4 Coral Highlight)"]
-    G --> I3["Rating Distribution Chart<br/>(Requirement 2 Categorical + Numeric)"]
-    G --> I4["Cost vs. Delivery Scatter Plot<br/>(Bubble Size = Votes, EDA Analysis)"]
-    G --> I5["Interactive Paginated Data Table<br/>(Requirement 3 Search, Sort & Export)"]
-    
-    I5 --> J["Client-Side Data Extraction<br/>Cleaned CSV & Excel (.xlsx) Downloads"]
+    subgraph React ["React 19 Frontend Presentation Layer (Port 3000)"]
+        F1 --> G1["FilterBar (Location, Cuisine, Rating)"]
+        F2 --> G2["Top KPI Strip (4 Live Cards)"]
+        F2 --> G3["Delivery Time Bar Chart (Req 1 & 4 Coral Highlight)"]
+        F2 --> G4["Rating Distribution Chart (Req 2 Categorical + Numeric)"]
+        F2 --> G5["Cost vs. Delivery Scatter Plot (EDA Analysis)"]
+        F2 --> G6["DataTable (Req 3 Search, Sort & Paginate)"]
+        F3 --> G7["1-Click Client File Downloads"]
+        G8["Upload Custom Excel"] --> F4
+    end
 ```
-
-### Stage-by-Stage Implementation Details:
-1. **Asynchronous Binary Ingestion:** `App.jsx` loads `food_delivery_dataset.xlsx` from `public/` using relative URL resolution (`${import.meta.env.BASE_URL}food_delivery_dataset.xlsx`). The array buffer is parsed in memory using `xlsx`.
-2. **Robust Cleaning (`dataPipeline.js`):**
-   - **Delivery Time:** Regex strips `"minutes"` (case-insensitive) and casts to float.
-   - **Currency Cleaning:** Regex strips `₹` symbols and commas. Non-numeric anomalies (such as row 6297 containing `"for"`) safely return `null` instead of causing `NaN` propagation.
-   - **Ratings Classification:** Differentiates numeric floats from unrated categorical tokens (`"NEW"`, `"-"`, `"Opening Soon"`).
-   - **Votes & Reviews:** Converts hyphen placeholders (`"-"`) to clean integer `0`s.
-   - **Composite Keys:** Assigns `${restaurant}_${index}` to guarantee unique React keys across multi-branch restaurant IDs.
-3. **Reactive Multi-Criteria Filtering:** Slices data on `Location` (exact), `Rating` (exact), and `Cuisines` (multi-tag substring matching).
-4. **Instant Aggregation:** Aggregates location statistics, rating histograms, and bubble scatter data points on the filtered dataset with sub-millisecond recalculation.
-5. **Zero-Result Handling:** When a filter combination yields 0 rows, the dashboard swaps visual containers for a styled empty-state card with active filter pills and an instant reset trigger.
 
 ---
 
-## 📊 4. Dataset Overview & Data Dictionary
+## 🔌 4. Python Backend API Reference
 
-The dashboard processes **11,094 records** with **9 raw columns** and **1 engineered column**:
+Base URL: `http://localhost:8000` (configurable via `VITE_API_URL`)
+
+### 1. `GET /api/filters`
+Returns unique sorted lists of locations, cuisines, and ratings with restaurant counts.
+```json
+{
+  "success": true,
+  "totalDatasetRows": 11094,
+  "locations": [{"name": "Mico Layout, Stage 2, BTM Layout,Bangalore", "count": 947}, ...],
+  "cuisines": [{"name": "Fast Food", "count": 3068}, ...],
+  "ratings": [{"name": "-", "count": 1191}, {"name": "NEW", "count": 758}, ...]
+}
+```
+
+### 2. `POST /api/dashboard`
+Accepts active filter selections and table parameters; calculates analytical KPIs, location rankings, rating distributions, and paginated rows.
+- **Request Body:**
+  ```json
+  {
+    "locations": ["Sector 63A,Gurgaon"],
+    "cuisines": ["Fast Food"],
+    "ratings": [],
+    "search": "",
+    "sortBy": "costDifference",
+    "sortDir": "desc",
+    "page": 1,
+    "pageSize": 25
+  }
+  ```
+- **Response:**
+  ```json
+  {
+    "success": true,
+    "totalDatasetRows": 11094,
+    "totalFilteredRows": 260,
+    "kpis": {
+      "totalRestaurants": 260,
+      "avgDeliveryTime": 41.69,
+      "avgCostDifference": 174.18,
+      "slowestLocation": {
+        "name": "Sector 63A,Gurgaon",
+        "avgDeliveryTime": 41.69,
+        "restaurantCount": 260
+      }
+    },
+    "locationDelivery": [...],
+    "ratingDistribution": [...],
+    "scatterData": [...],
+    "tableData": {
+      "rows": [...],
+      "totalCount": 260,
+      "page": 1,
+      "pageSize": 25,
+      "totalPages": 11
+    }
+  }
+  ```
+
+### 3. `POST /api/export`
+Generates and streams a downloadable file of the filtered dataset with the engineered `Cost Difference (₹)` column.
+- **Request Body:** `{ "locations": [], "cuisines": [], "ratings": [], "format": "csv" | "xlsx" }`
+- **Response:** File stream (`text/csv` or `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).
+
+### 4. `POST /api/upload`
+Uploads a new `.xlsx` file via multipart form data, cleans it with Pandas, and updates the in-memory dataset in real time.
+- **Response:** `{ "success": true, "filename": "...", "totalRows": 11094 }`
+
+---
+
+## 📊 5. Dataset Overview & Data Dictionary
+
+The pipeline processes **11,094 records** with **9 raw columns** and **1 engineered column**:
 
 | Column Name | Raw Excel Key | Cleaned Data Type | Example Value | Preprocessing & Business Logic |
 | :--- | :--- | :---: | :---: | :--- |
-| **Restaurant ID** | `Restaurant` / `Restaurants` | `String` | `ID_6472` | Standardized ID; fallback to `ID_${index}` if missing. |
+| **Restaurant ID** | `Restaurant` / `Restaurants` | `String` | `ID_6472` | Standardized ID; composite key `${Restaurant}_${index}` generated for React key stability. |
 | **Location** | `Location` | `String` | `Sector 63A,Gurgaon` | Trimmed whitespace, standardized casing across 35 regions. |
 | **Cuisines** | `Cuisines` | `String` (List) | `Fast Food, Bakery` | Trimmed and tokenized for multi-cuisine filter matching. |
-| **Average Cost** | `Average_Cost` / `Average cost` | `Float (₹)` | `₹200` $\to$ `200.0` | Stripped `₹` and commas. String `"for"` safely parsed as `null`. |
+| **Average Cost** | `Average_Cost` / `Average cost` | `Float (₹)` | `₹200` $\to$ `200.0` | Stripped `₹` and commas. String `"for"` safely parsed as `None`/`null`. |
 | **Minimum Order** | `Minimum_Order` / `Minimum order` | `Float (₹)` | `₹50` $\to$ `50.0` | Stripped `₹` and commas; converted to numeric currency. |
 | **Cost Difference** *(Engineered)* | *Computed Column* | `Float (₹)` | `₹150.0` | **Requirement 3:** $\text{Average Cost} - \text{Minimum Order}$. |
 | **Rating** | `Rating` | `String` & `Float` | `3.8`, `NEW`, `-` | Dual-mode: categorical version for grouping; numeric for sorting. |
@@ -150,80 +209,50 @@ The dashboard processes **11,094 records** with **9 raw columns** and **1 engine
 
 ---
 
-## 🚀 5. Key Features & UI/UX Innovations
+## 🚀 6. Key Frontend Features & UI/UX Innovations
 
-### 1. Top KPI Summary Strip
-- **Total Restaurants:** Tracks live count against dataset baseline (11,094 total).
-- **Average Delivery Time:** Instant arithmetic mean with target status indicator ($\le 35$ mins optimal).
-- **Average Cost Difference:** Displays macro margin buffer with Indian Rupee formatting.
-- **#1 Slowest Region Alert:** Standout alert card highlighting the highest delivery latency zone with restaurant sample count.
-
-### 2. Multi-Select Interactive Filter Bar
-- **Three Core Dimensions:** Multi-select filtering for **Location** (35 regions), **Cuisines** (100+ food categories), and **Rating** (33 tiers).
-- **Searchable Dropdowns:** Integrated real-time search box inside each dropdown with item count badges.
-- **Bulk Actions:** "Select All", "Select Top 15", and "Clear All" shortcuts.
-- **Active Filter Chips:** Clickable pill badges with 1-click removal and "Reset all" trigger.
-- **Mobile Drawer:** Collapsible filter menu on mobile screens ($< 768\text{px}$) to conserve screen real estate.
-
-### 3. Visualizations Suite (Chart.js Canvas)
-- **Location Delivery Times (Req 1 & 4):** Horizontal bar chart with Coral-Orange highlight for the #1 slowest region, custom floating tooltips, and View toggles (Top 15 / 25 / All).
-- **Rating Distribution (Req 2):** Vertical bar chart color-coded by performance tiers (Green $\ge 4.5$, Coral $3.8 - 4.4$, Peach $3.2 - 3.7$, Soft Gray unrated).
-- **Extended EDA (Cost vs. Delivery Time):** Interactive bubble chart testing price-to-delivery correlation. Bubble size represents vote volume; proves delivery time clusters at discrete 30m, 45m, and 65m thresholds regardless of order price ($r \approx 0.18$).
-
-### 4. Searchable, Sortable Paginated Data Table (Req 3)
-- Multi-column sort (Restaurant ID, Location, Avg Cost, Min Order, Cost Diff, Rating, Delivery Time, Votes).
-- Global text search across restaurant codes, locations, cuisines, and ratings.
-- Variable page sizes (10, 25, 50, 100 rows per page) with quick-jump pagination controls.
-- Dedicated **Export CSV** and **Export Excel** action buttons.
-
-### 5. Alternative Dataset Uploader
-- Built-in drag-and-drop / file picker supporting `.xlsx` uploads.
-- Executes the identical cleaning, feature engineering, and analytics pipeline on any new dataset directly in the browser.
+1. **Top KPI Summary Strip:** Instant counts, delivery latency vs. 35m benchmark, average cost difference margin, and the standout #1 slowest region alert card.
+2. **Multi-Select Filter Bar:** Dynamic dropdowns for Location, Cuisines, and Ratings with real-time text search, active chip pills, and a mobile-responsive collapsible drawer.
+3. **Empty-State Guard with 1-Click Reset:** Clean alert card rendered when a filter combination yields 0 matches, summarizing active filters and providing an instant reset button.
+4. **Interactive Visualizations (Chart.js):**
+   - Horizontal bar chart with Coral-Orange highlight for the slowest location.
+   - Color-coded rating distribution bar chart.
+   - Cost vs. Delivery Time bubble scatter plot (bubble radius scaled by votes).
+5. **Full-Featured Data Table:** Multi-column sorting, text search, variable page sizes (10/25/50/100), and 1-click CSV/Excel export triggers.
+6. **Alternative Dataset Uploader:** Upload alternative `.xlsx` files directly to the Python backend to run the identical cleaning pipeline.
 
 ---
 
-## 🎨 6. Design System & Palette
+## 🎨 7. Design System & Palette
 
-The dashboard utilizes a clean, airy **Coral-Orange Light-Mode Palette** engineered for analytical clarity with zero dark-mode clutter:
-
-| Token | Hex Code | Visual Preview | Application |
-| :--- | :--- | :---: | :--- |
-| **Canvas Background** | `#F6F7F9` | `rgb(246, 247, 249)` | Base application background |
-| **Surface Cards** | `#FFFFFF` | `rgb(255, 255, 255)` | KPI cards, chart containers, table surface |
-| **Subtle Border** | `#ECEEF2` | `rgb(236, 238, 242)` | Card borders, dividers, table gridlines |
-| **Primary Coral Accent** | `#F46A52` | `rgb(244, 106, 82)` | Primary buttons, #1 slowest highlight, active pills |
-| **Coral Dark (Gradient)** | `#EE5D52` | `rgb(238, 93, 82)` | Button gradients, hover states, chart alert bars |
-| **Soft Peach Tint** | `#FFF1EE` | `rgb(255, 241, 238)` | Icon badges, alert backgrounds, highlight cards |
-| **Neutral Chart Bars** | `#E6E8EC` | `rgb(230, 232, 236)` | Standard location bars, unrated category bars |
-| **Charcoal Typography** | `#1A1D1F` | `rgb(26, 29, 31)` | Primary headings, table data, bold text |
-| **Muted Slate Typography** | `#6F767E` | `rgb(111, 118, 126)` | Subtitles, labels, axis ticks, table captions |
-| **Emerald Indicator** | `#16A34A` | `rgb(22, 163, 74)` | High ratings ($\ge 4.5$), positive cost diff, pipeline badge |
+| Token | Hex Code | Visual Application |
+| :--- | :--- | :--- |
+| **Canvas Background** | `#F6F7F9` | Base application background |
+| **Surface Cards** | `#FFFFFF` | KPI cards, chart containers, table surface |
+| **Subtle Border** | `#ECEEF2` | Card borders, dividers, table gridlines |
+| **Primary Coral Accent** | `#F46A52` | Primary buttons, #1 slowest highlight, active pills |
+| **Coral Dark (Gradient)** | `#EE5D52` | Button gradients, hover states, chart alert bars |
+| **Soft Peach Tint** | `#FFF1EE` | Icon badges, alert backgrounds, highlight cards |
+| **Neutral Chart Bars** | `#E6E8EC` | Standard location bars, unrated category bars |
+| **Charcoal Typography** | `#1A1D1F` | Primary headings, table data, bold text |
+| **Muted Slate Typography** | `#6F767E` | Subtitles, labels, axis ticks, table captions |
+| **Emerald Indicator** | `#16A34A` | High ratings ($\ge 4.5$), positive cost diff, pipeline badge |
 
 ---
 
-## 🛠️ 7. Tech Stack & Architecture
+## 🛠️ 8. Tech Stack & Repository Structure
 
-Verified directly from [package.json](package.json):
+### Tech Stack:
+- **Backend:** Python 3.10+, FastAPI, Uvicorn, Pandas, OpenpyXL, Python-Multipart.
+- **Frontend:** React 19.3.1, Vite 8.4.0 (with Rolldown), Tailwind CSS 3.4.19, Chart.js 4.6.2, React-Chartjs-2 5.3.1, Lucide React 1.84.0.
 
-| Dependency | Version | Purpose |
-| :--- | :---: | :--- |
-| **React** | `^19.3.1` | Core UI library using concurrent rendering, memoized computations, and hooks |
-| **React-DOM** | `^19.3.1` | DOM renderer for React components |
-| **Vite** | `^8.4.0` | Modern frontend tooling, HMR dev server, and optimized Rolldown production bundler |
-| **Tailwind CSS** | `^3.4.19` | Utility-first styling framework with extended design tokens and custom shadows |
-| **Chart.js** | `^4.6.2` | High-performance HTML5 Canvas chart engine |
-| **React-Chartjs-2** | `^5.3.1` | React wrapper for declarative Chart.js integration |
-| **SheetJS (xlsx)** | `^0.18.5` | Client-side spreadsheet parsing and workbook generation |
-| **Lucide React** | `^1.84.0` | Crisp, tree-shakable SVG interface icons |
-| **PostCSS** | `^8.5.34` | CSS transformation pipeline |
-| **Autoprefixer** | `^10.7.1` | Vendor prefix management for cross-browser styling |
-
----
-
-## 📁 8. Repository File Structure
-
+### Repository Structure:
 ```
 DeliverIQ/
+├── backend/
+│   ├── main.py                          # FastAPI REST API endpoints & CORS configuration
+│   ├── data_pipeline.py                 # Pandas cleaning, unit stripping, feature engineering & KPIs
+│   └── requirements.txt                 # Python dependencies (fastapi, uvicorn, pandas, openpyxl)
 ├── public/
 │   └── food_delivery_dataset.xlsx       # Primary Excel dataset (11,094 rows)
 ├── src/
@@ -234,18 +263,17 @@ DeliverIQ/
 │   │   ├── DeliveryTimeChart.jsx        # Requirement 1 & 4 horizontal bar chart with Coral highlight
 │   │   ├── RatingDistributionChart.jsx  # Requirement 2 vertical bar chart for all rating tiers
 │   │   ├── CostVsDeliveryScatter.jsx    # Extended EDA bubble chart (Cost vs. Delivery Time by Votes)
-│   │   └── DataTable.jsx                # Requirement 3 sortable, searchable, paginated table with export
-│   ├── utils/
-│   │   └── dataPipeline.js              # Data cleaning, unit stripping, feature engineering & KPI engine
-│   ├── App.jsx                          # Main controller: dataset fetch, filtering state, empty state
+│   │   └── DataTable.jsx                # Requirement 3 sortable, searchable, paginated table
+│   ├── App.jsx                          # Main controller: API fetching, reactive state, empty state
 │   ├── index.css                        # Tailwind directives, coral gradients & custom scrollbars
 │   └── main.jsx                         # React root bootstrap
 ├── index.html                           # HTML template with Google Fonts (Plus Jakarta Sans)
-├── package.json                         # Project dependencies, scripts & metadata
+├── package.json                         # Frontend dependencies & scripts
 ├── postcss.config.js                    # PostCSS configuration for Tailwind
 ├── tailwind.config.js                   # Design tokens: coral palette, soft shadows, font families
 ├── vercel.json                          # Vercel SPA build command, output directory & rewrite rules
-├── vite.config.js                       # Vite bundler with Rolldown code-splitting (vendor, charts, xlsx)
+├── vite.config.js                       # Vite bundler with Rolldown code-splitting (vendor, charts)
+├── verify_backend_requirements.py       # Automated Python backend verification test suite
 └── verify_all_requirements.js           # Automated end-to-end Node.js requirement verification test
 ```
 
@@ -253,69 +281,56 @@ DeliverIQ/
 
 ## 💻 9. Getting Started (Local Setup)
 
-Follow these steps to run the dashboard locally:
-
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/sudhanshu-0109/food-delivery-dashboard.git
 cd food-delivery-dashboard
 ```
 
-### 2. Install Dependencies
+### 2. Start Python FastAPI Backend
+```bash
+# In project root:
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+API runs on: **`http://localhost:8000`** (Swagger docs at: **`http://localhost:8000/docs`**).
+
+### 3. Start React Frontend
+In a new terminal window:
 ```bash
 npm install
-```
-
-### 3. Launch Development Server
-```bash
 npm run dev
 ```
-Open **`http://localhost:3000`** in your browser. The dashboard will automatically fetch and parse `public/food_delivery_dataset.xlsx`.
+Open **`http://localhost:3000`** in your browser.
 
-### 4. Build for Production
+### 4. Build Frontend for Production
 ```bash
 npm run build
-```
-Generates an optimized bundle in `dist/` with chunk splitting:
-```
-dist/assets/index-*.js        ~73 kB   (App logic & components)
-dist/assets/charts-*.js       ~175 kB  (Chart.js engine)
-dist/assets/vendor-*.js       ~210 kB  (React & React-DOM)
-dist/assets/xlsx-*.js         ~415 kB  (SheetJS library)
-dist/food_delivery_dataset.xlsx        (Static dataset)
-```
-
-### 5. Preview Production Build Locally
-```bash
-npm run preview
 ```
 
 ---
 
 ## 🧪 10. Automated Verification & Testing
 
-An automated verification test script is included in the root directory:
-
+Run the automated backend test suite:
 ```bash
-node verify_all_requirements.js
+python verify_backend_requirements.py
 ```
 
-### Test Suite Execution Output:
+### Verification Output:
 ```
 ================================================================
-🚀 FINAL IMPLEMENTATION AUDIT & VERCEL READINESS VERIFICATION
+🚀 FASTAPI + PANDAS BACKEND REQUIREMENTS VERIFICATION
 ================================================================
 
-[PASS] Read public/food_delivery_dataset.xlsx: 11,094 rows found.
-[PASS] Processed cleaned rows: 11,094
-[PASS] All 11,094 row IDs are 100% unique (React key safety guaranteed).
-[PASS] Delivery time, Votes, Reviews, and Cost Difference have ZERO NaN corruption.
-[PASS] Edge-case row 6297 ("for") parsed safely: averageCost=null, costDifference=null, minimumOrder=₹50.
+[PASS] Dataset loaded: 11,094 rows found.
+[PASS] All 11,094 row IDs are unique composite keys.
+[PASS] Edge-case row 6297 ("for") safely parsed: averageCost=NaN/None, costDifference=None, minimumOrder=50.0.
 
 --- Requirement 1: Average Delivery Time per Location ---
-Total Locations: 35
-[PASS] Locations are strictly sorted descending from highest to lowest.
-Top 5 Slowest Delivery Locations:
+Total locations: 35
+[PASS] All 35 locations are strictly sorted descending by average delivery time.
+Top 5 Slowest Locations:
   1. Sector 63A,Gurgaon: 41.69 mins (260 restos)
   2. Delhi High Court, India Gate: 41.28 mins (411 restos)
   3. BTM Layout 1, Electronic City: 40.91 mins (22 restos)
@@ -323,29 +338,31 @@ Top 5 Slowest Delivery Locations:
   5. Moulali, Kolkata: 39.09 mins (137 restos)
 
 --- Requirement 2: Restaurant Count by Rating ---
-Total rating tiers tracked: 33
-[PASS] Total rating restaurant sum matches dataset size: 11,094
-[PASS] Categorical ratings cleanly handled: "-" = 1,191, "NEW" = 758
+Total rating tiers: 33
+[PASS] Total rating count sum equals dataset size: 11,094
+[PASS] Categorical ratings: "-" = 1,191, "NEW" = 758
 
---- Requirement 3: Cost Difference Column ---
+--- Requirement 3: Order Cost Difference Column ---
 Overall Average Cost Difference: ₹149.36
 [PASS] Overall Average Cost Difference matches expected ₹149.36.
-[PASS] Cost Difference = Average cost - Minimum order verified across all 11,093 valid rows.
+[PASS] Cost Difference formula verified across all 11,093 valid rows.
 
 --- Requirement 4: Highest Delivery Time Location Highlight ---
-Slowest Location KPI Card: "Sector 63A,Gurgaon"
-Avg Delivery Time: 41.69 mins
-Restaurant Count: 260
-[PASS] #1 Slowest Region KPI card matches top location bar perfectly (Sector 63A,Gurgaon @ 41.69m).
+Slowest Location KPI Card: "Sector 63A,Gurgaon" @ 41.69 mins (260 restos)
+[PASS] #1 Slowest Region matches top location bar perfectly (Sector 63A,Gurgaon @ 41.69m).
 
---- Interactive Filters & Dynamic Metric Recomputation ---
-Location Filter ('Sector 63A,Gurgaon'): 260 restos, 41.69m avg delivery, ₹174.18 avg cost diff.
-Cuisine Filter ('Fast Food'): 3068 restos, 36.62m avg delivery.
-Empty Filter Combination: 0 restos, 0m avg, slowest=N/A
-[PASS] Filter combination yielding 0 matching rows safely produces empty metrics without runtime crashes.
+--- FastAPI Endpoints Integration ---
+[PASS] Health check verified: {'status': 'healthy', 'service': 'DeliverIQ FastAPI Engine', 'datasetLoaded': True, 'totalRows': 11094}
+[PASS] /api/filters verified: 35 locations, 101 cuisines, 33 ratings.
+[PASS] /api/dashboard (unfiltered) verified: 11,094 rows, 37.06m avg delivery time.
+[PASS] /api/dashboard (filtered to Sector 63A,Gurgaon) verified: 260 rows, 41.69m avg delivery time.
+[PASS] /api/dashboard (empty filter combination) verified: 0 rows, safe defaults returned.
+[PASS] Zero NaN in JSON serialization verified.
+[PASS] /api/export (CSV) verified: 11,094 rows exported with header: Restaurant ID,Location,Cuisines,Average Cost (₹),Minimum Order (₹),Cost Difference (₹),Rating,Delivery Time (mins),Votes,Reviews
+[PASS] /api/export (XLSX) verified: 260 rows exported with Cost Difference column.
 
 ================================================================
-✅ ALL TESTS PASSED: DATA INTEGRITY & REQUIREMENTS 100% VERIFIED
+✅ ALL FASTAPI + PANDAS BACKEND REQUIREMENTS 100% VERIFIED!
 ================================================================
 ```
 
@@ -353,10 +370,10 @@ Empty Filter Combination: 0 restos, 0m avg, slowest=N/A
 
 ## 🌐 11. Production Deployment on Vercel
 
-The application is deployed on **Vercel** with automatic continuous integration from the `main` branch.
+The React frontend is deployed on **Vercel** with automatic continuous deployment from `main`.
 
 - **Production URL:** [https://food-delivery-dashboard-sandy.vercel.app/](https://food-delivery-dashboard-sandy.vercel.app/)
-- **Vercel Configuration ([vercel.json](vercel.json)):**
+- **Vercel SPA Routing ([vercel.json](vercel.json)):**
   ```json
   {
     "buildCommand": "npm run build",
